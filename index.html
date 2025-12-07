@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bulk WebP Converter - Secure & Unlimited Image Converter</title>
+    
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="Convert JPG/PNG images to WebP format instantly in your browser. Unlimited, secure, and offline capable. No server uploads.">
+    <meta name="keywords" content="webp converter, jpg to webp, png to webp, bulk image converter, offline converter, privacy tool, seo tools">
+    <meta name="author" content="WebP Tools">
+    <meta name="theme-color" content="#0d1117">
+
+    <!-- Canonical Link -->
+    <link rel="canonical" href="https://walid50dev.github.io/webpconverter/">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- JSZip Library (For creating ZIP files) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <!-- FileSaver Library (To save the ZIP) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #0d1117;
+            --text-color: #c9d1d9;
+            --panel-bg: #161b22;
+            --border-color: #30363d;
+            --accent-color: #238636;
+            --btn-hover: #2ea043;
+            --progress-bg: #1f6feb;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        h1 { font-size: 1.5rem; color: #fff; margin-bottom: 0.5rem; }
+        .subtitle { font-size: 0.9rem; color: #8b949e; }
+        .badge { background: #1f6feb26; color: #58a6ff; font-size: 0.75rem; padding: 2px 8px; border-radius: 12px; vertical-align: middle; margin-left: 8px; }
+
+        main {
+            flex: 1;
+            padding: 2rem;
+            max-width: 800px;
+            margin: 0 auto;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        /* Upload Area */
+        .dropzone {
+            border: 2px dashed var(--border-color);
+            border-radius: 12px;
+            padding: 3rem;
+            text-align: center;
+            background: var(--panel-bg);
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .dropzone:hover, .dropzone.dragover {
+            border-color: var(--accent-color);
+            background: #1c2128;
+        }
+
+        .drop-icon { font-size: 3rem; margin-bottom: 1rem; display: block; }
+        .drop-text { font-size: 1.1rem; font-weight: 600; color: #fff; }
+        .drop-sub { font-size: 0.9rem; color: #8b949e; margin-top: 0.5rem; }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--panel-bg);
+            padding: 1rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            display: none; /* Hidden initially */
+        }
+
+        .quality-control { display: flex; align-items: center; gap: 10px; }
+        input[type="range"] { accent-color: var(--accent-color); }
+
+        .btn {
+            background-color: var(--accent-color);
+            color: #fff;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn:hover { background-color: var(--btn-hover); }
+        .btn:disabled { background-color: var(--border-color); cursor: not-allowed; opacity: 0.6; }
+
+        /* File List */
+        .file-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .file-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--panel-bg);
+            padding: 0.75rem;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            font-size: 0.9rem;
+        }
+
+        .status { font-weight: 600; font-size: 0.8rem; }
+        .status.done { color: var(--accent-color); }
+        .status.pending { color: #e3b341; }
+        .status.error { color: #da3633; }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: #8b949e;
+            font-size: 0.85rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* Ko-fi Button */
+        .donate-fab {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: #29abe0;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 50px;
+            font-weight: 700;
+            text-decoration: none;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>⚡ Bulk WebP Converter <span class="badge">Offline</span></h1>
+        <p class="subtitle">Convert unlimited images to WebP securely in your browser.</p>
+    </header>
+
+    <main>
+        <div class="dropzone" id="dropzone" onclick="document.getElementById('fileInput').click()">
+            <span class="drop-icon">🖼️</span>
+            <span class="drop-text">Click to Upload Images</span>
+            <p class="drop-sub">or Drag & Drop multiple files (JPG, PNG)</p>
+            <input type="file" id="fileInput" multiple accept="image/png, image/jpeg, image/jpg" style="display: none;">
+        </div>
+
+        <div class="controls" id="controls">
+            <div class="quality-control">
+                <label>Quality: <span id="qualityVal">80%</span></label>
+                <input type="range" id="quality" min="10" max="100" value="80">
+            </div>
+            <button class="btn" id="convertBtn" onclick="startConversion()">Convert All & Download ZIP</button>
+        </div>
+
+        <div class="file-list" id="fileList"></div>
+    </main>
+
+    <footer>
+        <p>100% Client-Side Processing. Your images are never uploaded to any server.</p>
+    </footer>
+
+    <a href="https://ko-fi.com/walid50dev" target="_blank" class="donate-fab">
+        <span>☕</span> Support on Ko-fi
+    </a>
+
+    <script>
+        const dropzone = document.getElementById('dropzone');
+        const fileInput = document.getElementById('fileInput');
+        const fileList = document.getElementById('fileList');
+        const controls = document.getElementById('controls');
+        const qualityInput = document.getElementById('quality');
+        const qualityVal = document.getElementById('qualityVal');
+        const convertBtn = document.getElementById('convertBtn');
+
+        let filesQueue = [];
+
+        // Quality Slider Update
+        qualityInput.addEventListener('input', (e) => {
+            qualityVal.textContent = e.target.value + '%';
+        });
+
+        // Drag & Drop Handling
+        dropzone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropzone.classList.add('dragover');
+        });
+
+        dropzone.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            dropzone.classList.remove('dragover');
+        });
+
+        dropzone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropzone.classList.remove('dragover');
+            handleFiles(e.dataTransfer.files);
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            handleFiles(e.target.files);
+        });
+
+        function handleFiles(files) {
+            if (files.length > 0) {
+                controls.style.display = 'flex';
+                // Add new files to queue
+                Array.from(files).forEach(file => {
+                    if (file.type.match('image.*')) {
+                        filesQueue.push(file);
+                        addFileToList(file);
+                    }
+                });
+            }
+        }
+
+        function addFileToList(file) {
+            const div = document.createElement('div');
+            div.className = 'file-item';
+            div.innerHTML = `
+                <span>${file.name}</span>
+                <span class="status pending">Ready</span>
+            `;
+            fileList.appendChild(div);
+        }
+
+        async function startConversion() {
+            if (filesQueue.length === 0) return;
+
+            convertBtn.disabled = true;
+            convertBtn.textContent = "Processing...";
+            
+            const zip = new JSZip();
+            const quality = qualityInput.value / 100;
+            const items = document.querySelectorAll('.file-item');
+
+            for (let i = 0; i < filesQueue.length; i++) {
+                const file = filesQueue[i];
+                const statusSpan = items[i].querySelector('.status');
+                
+                statusSpan.textContent = "Converting...";
+
+                try {
+                    const webpBlob = await convertToWebP(file, quality);
+                    const newName = file.name.replace(/\.[^/.]+$/, "") + ".webp";
+                    
+                    zip.file(newName, webpBlob);
+                    
+                    statusSpan.textContent = "Done ✅";
+                    statusSpan.className = "status done";
+                } catch (err) {
+                    console.error(err);
+                    statusSpan.textContent = "Error ❌";
+                    statusSpan.className = "status error";
+                }
+            }
+
+            // Generate ZIP
+            convertBtn.textContent = "Generating ZIP...";
+            const content = await zip.generateAsync({type:"blob"});
+            saveAs(content, "converted-images.zip");
+
+            convertBtn.textContent = "Convert All & Download ZIP";
+            convertBtn.disabled = false;
+            
+            // Clear queue after download? Optional.
+            // filesQueue = []; 
+            // fileList.innerHTML = '';
+        }
+
+        function convertToWebP(file, quality) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        canvas.width = img.width;
+                        canvas.height = img.height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0);
+                        canvas.toBlob((blob) => {
+                            if (blob) resolve(blob);
+                            else reject(new Error("Conversion failed"));
+                        }, 'image/webp', quality);
+                    };
+                    img.src = e.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+    </script>
+</body>
+</html>
